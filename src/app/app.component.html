@@ -1,0 +1,112 @@
+<div
+    class="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 text-gray-800 font-sans selection:bg-indigo-500 selection:text-white flex flex-col">
+    <!-- Navbar -->
+    <nav *ngIf="user"
+        class="sticky top-0 z-50 backdrop-blur-md bg-white/70 border-b border-gray-200/50 shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer transition-transform hover:scale-105 duration-300"
+                    routerLink="/dashboard">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-200">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4">
+                            </path>
+                        </svg>
+                    </div>
+                    <span
+                        class="font-bold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600 hidden xs:block">UniTrack</span>
+                </div>
+
+                <!-- Botón de Menú Hamburguesa (Sólo Móvil) -->
+                <div class="flex items-center md:hidden">
+                    <button (click)="toggleMobileMenu()" type="button"
+                        class="inline-flex items-center justify-center p-2 rounded-md text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500 transition-colors">
+                        <span class="sr-only">Abrir menú principal</span>
+                        <!-- Icono Cerrado (Hamburguesa) -->
+                        <svg *ngIf="!isMobileMenuOpen" class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                        <!-- Icono Abierto (Cruz) -->
+                        <svg *ngIf="isMobileMenuOpen" class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Links de Escritorio (Ocultos en Móvil) -->
+                <div class="hidden md:flex items-center gap-6">
+                    <a routerLink="/dashboard"
+                        class="text-sm font-medium text-gray-600 hover:text-indigo-600 transition-colors cursor-pointer">Mis
+                        Reportes</a>
+                    <a *ngIf="user.rol === 'Administrador'" routerLink="/admin"
+                        class="text-sm font-medium text-gray-600 hover:text-purple-600 transition-colors cursor-pointer">Panel
+                        Admin</a>
+
+                    <div class="flex items-center gap-3 pl-6 border-l border-gray-200">
+                        <div class="flex flex-col items-end">
+                            <span class="text-sm font-bold text-gray-900">{{ user.nombre }}</span>
+                            <span class="text-xs text-gray-500">{{ user.rol }}</span>
+                        </div>
+                        <button (click)="logout()" title="Cerrar sesión"
+                            class="p-2 rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all duration-300 transform hover:rotate-12 cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                                </path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú Desplegable (Móvil) -->
+        <div class="md:hidden border-t border-gray-200/50 bg-white" *ngIf="isMobileMenuOpen">
+            <!-- Links de Navegación Móvil -->
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a routerLink="/dashboard" (click)="toggleMobileMenu()"
+                    class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer">Mis
+                    Reportes</a>
+                <a *ngIf="user.rol === 'Administrador'" routerLink="/admin" (click)="toggleMobileMenu()"
+                    class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-purple-600 hover:bg-purple-50 transition-colors cursor-pointer">Panel
+                    Admin</a>
+            </div>
+
+            <!-- Card del Usuario Móvil -->
+            <div class="pt-4 pb-4 border-t border-gray-100 flex items-center justify-between px-5 bg-gray-50/50">
+                <div class="flex items-center max-w-[80%]">
+                    <div class="flex-shrink-0">
+                        <div
+                            class="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold shadow-md">
+                            {{ user.nombre?.charAt(0) || 'U' }}
+                        </div>
+                    </div>
+                    <div class="ml-3 truncate">
+                        <div class="text-base font-bold text-gray-900 truncate">{{ user.nombre }}</div>
+                        <div class="text-sm font-medium text-gray-500">{{ user.rol }}</div>
+                    </div>
+                </div>
+
+                <button (click)="logout()" title="Cerrar sesión"
+                    class="ml-auto p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors cursor-pointer">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in-up">
+        <router-outlet></router-outlet>
+    </main>
+</div>
