@@ -73,7 +73,7 @@
                 <div class="flex items-center justify-between mb-3 border-b border-gray-100 pb-3">
                     <div class="flex items-center space-x-3">
                         <div
-                            class="flex-shrink-0 w-10 h-10 bg-gray-100 rounded-xl overflow-hidden shadow-inner border border-gray-200/50 flex items-center justify-center">
+                            class="shrink-0 w-10 h-10 bg-gray-100 rounded-xl overflow-hidden shadow-inner border border-gray-200/50 flex items-center justify-center">
                             <img *ngIf="incident.imageUrl" [src]="incident.imageUrl" alt=""
                                 class="w-full h-full object-cover">
                             <template *ngIf="!incident.imageUrl">
@@ -145,7 +145,7 @@
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center">
                                         <div
-                                            class="flex-shrink-0 w-12 h-12 bg-gray-100 rounded-xl overflow-hidden shadow-inner border border-gray-200/50 flex items-center justify-center">
+                                            class="shrink-0 w-12 h-12 bg-gray-100 rounded-xl overflow-hidden shadow-inner border border-gray-200/50 flex items-center justify-center">
                                             <img *ngIf="incident.imageUrl" [src]="incident.imageUrl" alt=""
                                                 class="w-full h-full object-cover">
                                             <template *ngIf="!incident.imageUrl">
@@ -222,7 +222,7 @@
                     <img *ngIf="selectedIncident.imageUrl" [src]="selectedIncident.imageUrl"
                         class="w-full h-full object-cover">
                     <div *ngIf="!selectedIncident.imageUrl"
-                        class="w-full h-full flex flex-col items-center justify-center text-gray-400 bg-gradient-to-br from-indigo-50 to-purple-50">
+                        class="w-full h-full flex flex-col items-center justify-center text-gray-400 bg-linear-to-br from-indigo-50 to-purple-50">
                         <svg class="w-16 h-16 mb-2 text-indigo-200" fill="none" stroke="currentColor"
                             viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -280,9 +280,9 @@
                 </div>
 
                 <div class="px-6 py-5 bg-gray-50 border-t border-gray-100 flex items-center">
-                    <div class="flex-shrink-0">
+                    <div class="shrink-0">
                         <div
-                            class="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold shadow-md">
+                            class="w-10 h-10 rounded-full bg-linear-to-r from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold shadow-md">
                             {{ selectedIncident.usuario?.nombre?.charAt(0) || 'U' }}
                         </div>
                     </div>

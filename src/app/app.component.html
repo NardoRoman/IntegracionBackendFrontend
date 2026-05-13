@@ -1,15 +1,15 @@
 <div
-    class="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 text-gray-800 font-sans selection:bg-indigo-500 selection:text-white flex flex-col">
+    class="min-h-screen bg-linear-to-br from-indigo-50 via-white to-purple-50 text-gray-800 font-sans selection:bg-indigo-500 selection:text-white flex flex-col">
     <!-- Navbar -->
     <nav *ngIf="user"
         class="sticky top-0 z-50 backdrop-blur-md bg-white/70 border-b border-gray-200/50 shadow-sm transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16 items-center">
                 <!-- Logo -->
-                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer transition-transform hover:scale-105 duration-300"
+                <div class="shrink-0 flex items-center gap-2 cursor-pointer transition-transform hover:scale-105 duration-300"
                     routerLink="/dashboard">
                     <div
-                        class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-200">
+                        class="w-10 h-10 rounded-xl bg-linear-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-200">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4">
@@ -17,7 +17,9 @@
                         </svg>
                     </div>
                     <span
-                        class="font-bold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600 hidden xs:block">UniTrack</span>
+                        class="font-bold text-xl tracking-tight bg-clip-text text-transparent bg-linear-to-r from-indigo-600 to-purple-600">
+                        UniTrack
+                    </span>
                 </div>
 
                 <!-- Botón de Menú Hamburguesa (Sólo Móvil) -->
@@ -82,9 +84,9 @@
             <!-- Card del Usuario Móvil -->
             <div class="pt-4 pb-4 border-t border-gray-100 flex items-center justify-between px-5 bg-gray-50/50">
                 <div class="flex items-center max-w-[80%]">
-                    <div class="flex-shrink-0">
+                    <div class="shrink-0">
                         <div
-                            class="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold shadow-md">
+                            class="w-10 h-10 rounded-full bg-linear-to-r from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold shadow-md">
                             {{ user.nombre?.charAt(0) || 'U' }}
                         </div>
                     </div>
@@ -106,7 +108,7 @@
     </nav>
 
     <!-- Main Content Area -->
-    <main class="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in-up">
+    <main class="grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in-up">
         <router-outlet></router-outlet>
     </main>
 </div>
