@@ -10,7 +10,7 @@ import { RouterOutlet, RouterModule, Router } from '@angular/router';
 })
 export class AppComponent {
 
-    constructor(public router: Router) { } // 👈 FALTA ESTO
+    constructor(public router: Router) { }
 
     isMobileMenuOpen = false;
 

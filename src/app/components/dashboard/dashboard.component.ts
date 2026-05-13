@@ -46,7 +46,7 @@ export class DashboardComponent implements OnInit {
         this.loading = false;
     }
 
-    // 👇 Reutilizamos la lógica de colores para las etiquetas (badges)
+    // Reutilizamos la lógica de colores para las etiquetas (badges)
     getStatusClass(estado: string): string {
         switch (estado) {
             case 'Pendiente': return 'bg-yellow-100 text-yellow-800 border-yellow-200';

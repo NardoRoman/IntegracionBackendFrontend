@@ -49,13 +49,13 @@ export class IncidentFormComponent {
         this.loading = true;
         this.errorMsg = '';
 
-        // 👇 Simulamos el envío de datos al backend
+        // Simulamos el envío de datos al backend
         setTimeout(() => {
             this.loading = false;
 
             const newIncident = this.incidentForm.value;
 
-            // En un entorno real, aquí harías: this.http.post('/api/incidentes', newIncident).subscribe(...)
+            // En un entorno real, aquí implementaríamos el servicio que hará: this.http.post('/api/incidentes', newIncident).subscribe(...)
 
             console.log('¡Reporte Creado (Fake)! Datos a enviar al backend:', newIncident);
 

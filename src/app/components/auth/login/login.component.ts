@@ -32,7 +32,7 @@ export class LoginComponent {
         this.loading = true;
         this.errorMsg = '';
 
-        // 👇 Simulamos una petición al backend con un retraso de 1.5 segundos
+        // Simulamos una petición al backend con un retraso de 1.5 segundos
         setTimeout(() => {
             this.loading = false;
 

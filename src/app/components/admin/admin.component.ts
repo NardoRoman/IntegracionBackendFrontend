@@ -8,7 +8,7 @@ import { CommonModule } from '@angular/common';
     templateUrl: './admin.component.html'
 })
 export class AdminComponent implements OnInit {
-    // Variables principales que lee tu HTML
+    // Variables principales que lee el HTML
     incidents: any[] = [];
     filteredIncidents: any[] = [];
     currentFilter: string = 'Todos';
@@ -28,7 +28,7 @@ export class AdminComponent implements OnInit {
 
         // Un pequeño retraso para ver el spinner de carga
         setTimeout(() => {
-            // 👇 Estos son tus incidentes falsos (simulando tu base de datos MongoDB)
+            // Estos son los incidentes falsos (simulando la base de datos MongoDB)
             this.incidents = [
                 {
                     _id: '1',
@@ -71,7 +71,7 @@ export class AdminComponent implements OnInit {
         }, 1200);
     }
 
-    // 👇 Lógica para las pestañas
+    // Lógica para las pestañas
     applyFilter(filter: string) {
         this.currentFilter = filter;
         if (filter === 'Todos') {
@@ -81,7 +81,7 @@ export class AdminComponent implements OnInit {
         }
     }
 
-    // 👇 Lógica de colores para las etiquetas
+    // Lógica de colores para las etiquetas
     getStatusClass(estado: string): string {
         switch (estado) {
             case 'Pendiente': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
@@ -91,7 +91,7 @@ export class AdminComponent implements OnInit {
         }
     }
 
-    // 👇 Lógica del Modal
+    // Lógica del Modal
     openModal(incident: any) {
         this.selectedIncident = incident;
         this.isModalOpen = true;
@@ -103,7 +103,7 @@ export class AdminComponent implements OnInit {
         setTimeout(() => this.selectedIncident = null, 200);
     }
 
-    // 👇 Simulación de acciones de Administrador
+    // Simulación de acciones de Administrador
     updateStatus(id: string, newStatus: string) {
         // Buscamos el incidente en nuestro arreglo falso
         const index = this.incidents.findIndex(i => i._id === id);

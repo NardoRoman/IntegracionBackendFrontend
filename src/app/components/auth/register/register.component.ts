@@ -15,7 +15,7 @@ export class RegisterComponent {
     errorMsg = '';
 
     constructor(private fb: FormBuilder, private router: Router) {
-        // Inicializamos el formulario con los tres campos que tienes en tu HTML
+        // Inicializamos el formulario con los tres campos del HTML
         this.registerForm = this.fb.group({
             nombre: ['', Validators.required],
             email: ['', [Validators.required, Validators.email]],
@@ -34,7 +34,7 @@ export class RegisterComponent {
         this.loading = true;
         this.errorMsg = '';
 
-        // 👇 Simulamos la petición de registro al backend con un retraso de 1.5 segundos
+        // Simulamos la petición de registro al backend con un retraso de 1.5 segundos
         setTimeout(() => {
             this.loading = false;
 
