@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IncidentService } from '../../services/incident.service';
 
@@ -20,10 +20,7 @@ export class AdminComponent implements OnInit {
     selectedIncident: any = null;
     isModalOpen = false;
 
-    constructor(
-        private incidentService: IncidentService,
-        private cdr: ChangeDetectorRef
-    ) { }
+    constructor(private incidentService: IncidentService) { }
 
     ngOnInit() {
         this.loadAllIncidents();
@@ -41,12 +38,10 @@ export class AdminComponent implements OnInit {
                 if (this.selectedIncident) {
                     this.selectedIncident = this.incidents.find(i => i._id === this.selectedIncident._id);
                 }
-                this.cdr.detectChanges();
             },
             error: (err) => {
                 console.error('Error cargando todos los incidentes', err);
                 this.loading = false;
-                this.cdr.detectChanges();
             }
         });
     }
@@ -58,7 +53,6 @@ export class AdminComponent implements OnInit {
         } else {
             this.filteredIncidents = this.incidents.filter(inc => inc.estado === filter);
         }
-        this.cdr.detectChanges();
     }
 
     // Acciones de estado
@@ -93,14 +87,12 @@ export class AdminComponent implements OnInit {
         this.selectedIncident = incident;
         this.isModalOpen = true;
         document.body.style.overflow = 'hidden'; // Evita scroll de fondo
-        this.cdr.detectChanges();
     }
 
     closeModal() {
         this.isModalOpen = false;
         this.selectedIncident = null;
         document.body.style.overflow = 'auto';
-        this.cdr.detectChanges();
     }
 
     getStatusClass(status: string) {

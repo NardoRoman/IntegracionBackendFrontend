@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { IncidentService } from '../../services/incident.service';
@@ -13,10 +13,7 @@ export class DashboardComponent implements OnInit {
     incidents: any[] = [];
     loading = true;
 
-    constructor(
-        private incidentService: IncidentService,
-        private cdr: ChangeDetectorRef
-    ) { }
+    constructor(private incidentService: IncidentService) { }
 
     ngOnInit() {
         this.loadIncidents();
@@ -28,12 +25,10 @@ export class DashboardComponent implements OnInit {
             next: (data) => {
                 this.incidents = data;
                 this.loading = false;
-                this.cdr.detectChanges();
             },
             error: (err) => {
                 console.error('Error cargando incidentes', err);
                 this.loading = false;
-                this.cdr.detectChanges();
             }
         });
     }
