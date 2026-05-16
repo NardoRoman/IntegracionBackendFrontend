@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -16,7 +16,12 @@ export class IncidentFormComponent {
     loading = false;
     categorias = ['Mantenimiento', 'Seguridad', 'Limpieza', 'Tecnología', 'Otro'];
 
-    constructor(private fb: FormBuilder, private incidentService: IncidentService, private router: Router) {
+    constructor(
+        private fb: FormBuilder,
+        private incidentService: IncidentService,
+        private router: Router,
+        private cdr: ChangeDetectorRef
+    ) {
         this.incidentForm = this.fb.group({
             titulo: ['', Validators.required],
             descripcion: ['', Validators.required],
@@ -38,6 +43,7 @@ export class IncidentFormComponent {
             error: (err) => {
                 this.errorMsg = err.error?.msg || 'Error al reportar el incidente';
                 this.loading = false;
+                this.cdr.detectChanges();
             }
         });
     }
