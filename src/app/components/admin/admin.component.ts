@@ -1,132 +1,114 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { IncidentService } from '../../services/incident.service';
 
 @Component({
     selector: 'app-admin',
     standalone: true,
     imports: [CommonModule],
-    templateUrl: './admin.component.html'
+    templateUrl: './admin.component.html',
 })
 export class AdminComponent implements OnInit {
-    // Variables principales que lee el HTML
     incidents: any[] = [];
     filteredIncidents: any[] = [];
-    currentFilter: string = 'Todos';
-    loading: boolean = true;
+    loading = true;
 
-    // Variables para el Modal
-    isModalOpen: boolean = false;
+    // Tabs/Filtros
+    currentFilter: 'Todos' | 'Pendiente' | 'En revisión' | 'Resuelto' = 'Todos';
+
+    // Modal
     selectedIncident: any = null;
+    isModalOpen = false;
+
+    constructor(
+        private incidentService: IncidentService,
+        private cdr: ChangeDetectorRef
+    ) { }
 
     ngOnInit() {
-        // Simulamos que al cargar el componente, pedimos los datos al backend
-        this.loadMockData();
+        this.loadAllIncidents();
     }
 
-    loadMockData() {
+    loadAllIncidents() {
         this.loading = true;
+        this.incidentService.getAllIncidents().subscribe({
+            next: (data) => {
+                this.incidents = data;
+                this.applyFilter(this.currentFilter);
+                this.loading = false;
 
-        // Un pequeño retraso para ver el spinner de carga
-        setTimeout(() => {
-            // Estos son los incidentes falsos (simulando la base de datos MongoDB)
-            this.incidents = [
-                {
-                    _id: '1',
-                    titulo: 'Proyector dañado en Aula 102',
-                    descripcion: 'El proyector no enciende, el foco parece estar fundido y parpadea en rojo.',
-                    categoria: 'Mantenimiento',
-                    ubicacion: 'Edificio A - Aula 102',
-                    fecha: new Date(),
-                    estado: 'Pendiente',
-                    imageUrl: 'https://www.burgosat.es/wp-content/uploads/2018/04/Cuanto-dura-la-lampara-de-un-proyector.jpg',
-                    usuario: { nombre: 'María López', email: 'maria@uni.edu' }
-                },
-                {
-                    _id: '2',
-                    titulo: 'Fuga de agua en baños',
-                    descripcion: 'Hay una fuga considerable en el lavabo principal del baño de hombres en planta baja.',
-                    categoria: 'Infraestructura',
-                    ubicacion: 'Edificio B - Planta Baja',
-                    fecha: new Date(Date.now() - 86400000), // Fecha de ayer
-                    estado: 'En revisión',
-                    imageUrl: 'https://previews.123rf.com/images/cunaplus/cunaplus1809/cunaplus180900468/108435295-leakage-of-water-from-a-toilet-due-to-blockage-of-the-pipe.jpg',
-                    usuario: { nombre: 'Carlos Ruiz', email: 'carlos@uni.edu' }
-                },
-                {
-                    _id: '3',
-                    titulo: 'Fallo de conexión a la red Wi-Fi',
-                    descripcion: 'La red "Alumnos" se desconecta cada 5 minutos en el área de lectura.',
-                    categoria: 'Redes',
-                    ubicacion: 'Biblioteca Central',
-                    fecha: new Date(Date.now() - 172800000), // Fecha de antier
-                    estado: 'Resuelto',
-                    imageUrl: 'https://tvpacifico.mx/admin/images/noticias/189492-80947.jpg',
-                    usuario: { nombre: 'Ana Gómez', email: 'ana@uni.edu' }
+                // Si hay un modal abierto, recargar su info
+                if (this.selectedIncident) {
+                    this.selectedIncident = this.incidents.find(i => i._id === this.selectedIncident._id);
                 }
-            ];
-
-            // Aplicamos el filtro inicial para mostrar todos
-            this.applyFilter('Todos');
-            this.loading = false;
-        }, 1200);
+                this.cdr.detectChanges();
+            },
+            error: (err) => {
+                console.error('Error cargando todos los incidentes', err);
+                this.loading = false;
+                this.cdr.detectChanges();
+            }
+        });
     }
 
-    // Lógica para las pestañas
-    applyFilter(filter: string) {
+    applyFilter(filter: 'Todos' | 'Pendiente' | 'En revisión' | 'Resuelto') {
         this.currentFilter = filter;
         if (filter === 'Todos') {
             this.filteredIncidents = [...this.incidents];
         } else {
-            this.filteredIncidents = this.incidents.filter(i => i.estado === filter);
+            this.filteredIncidents = this.incidents.filter(inc => inc.estado === filter);
+        }
+        this.cdr.detectChanges();
+    }
+
+    // Acciones de estado
+    updateStatus(id: string, newStatus: string) {
+        this.incidentService.updateIncidentStatus(id, newStatus).subscribe({
+            next: () => {
+                this.loadAllIncidents();
+            },
+            error: (err) => {
+                console.error('Error actualizando estado', err);
+            }
+        });
+    }
+
+    // Eliminar
+    deleteIncident(id: string) {
+        if (confirm('¿Estás seguro de que deseas eliminar este incidente permanentemente?')) {
+            this.incidentService.deleteIncident(id).subscribe({
+                next: () => {
+                    this.closeModal();
+                    this.loadAllIncidents();
+                },
+                error: (err) => {
+                    console.error('Error eliminando incidente', err);
+                }
+            });
         }
     }
 
-    // Lógica de colores para las etiquetas
-    getStatusClass(estado: string): string {
-        switch (estado) {
+    // Control de Modal
+    openModal(incident: any) {
+        this.selectedIncident = incident;
+        this.isModalOpen = true;
+        document.body.style.overflow = 'hidden'; // Evita scroll de fondo
+        this.cdr.detectChanges();
+    }
+
+    closeModal() {
+        this.isModalOpen = false;
+        this.selectedIncident = null;
+        document.body.style.overflow = 'auto';
+        this.cdr.detectChanges();
+    }
+
+    getStatusClass(status: string) {
+        switch (status) {
             case 'Pendiente': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
             case 'En revisión': return 'bg-blue-100 text-blue-800 border-blue-200';
             case 'Resuelto': return 'bg-green-100 text-green-800 border-green-200';
             default: return 'bg-gray-100 text-gray-800 border-gray-200';
         }
-    }
-
-    // Lógica del Modal
-    openModal(incident: any) {
-        this.selectedIncident = incident;
-        this.isModalOpen = true;
-    }
-
-    closeModal() {
-        this.isModalOpen = false;
-        // Un pequeño retraso para limpiar la variable para que la animación fluya
-        setTimeout(() => this.selectedIncident = null, 200);
-    }
-
-    // Simulación de acciones de Administrador
-    updateStatus(id: string, newStatus: string) {
-        // Buscamos el incidente en nuestro arreglo falso
-        const index = this.incidents.findIndex(i => i._id === id);
-        if (index !== -1) {
-            // Actualizamos el estado
-            this.incidents[index].estado = newStatus;
-
-            // Volvemos a aplicar el filtro actual para que la tarjeta se mueva a la pestaña correcta
-            this.applyFilter(this.currentFilter);
-
-            // Actualizamos también el incidente seleccionado en el modal para que cambien los botones al instante
-            if (this.selectedIncident && this.selectedIncident._id === id) {
-                this.selectedIncident.estado = newStatus;
-            }
-        }
-    }
-
-    deleteIncident(id: string) {
-        // Filtramos el arreglo para quitar el incidente borrado
-        this.incidents = this.incidents.filter(i => i._id !== id);
-        // Volvemos a aplicar el filtro
-        this.applyFilter(this.currentFilter);
-        // Cerramos el modal
-        this.closeModal();
     }
 }

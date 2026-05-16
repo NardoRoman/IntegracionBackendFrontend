@@ -1,21 +1,26 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { AuthService } from '../../../services/auth.service';
 
 @Component({
     selector: 'app-login',
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, RouterModule],
-    templateUrl: './login.component.html'
+    templateUrl: './login.component.html',
 })
 export class LoginComponent {
     loginForm: FormGroup;
-    loading = false;
     errorMsg = '';
+    loading = false;
 
-    constructor(private fb: FormBuilder, private router: Router) {
-        // Inicializamos el formulario con validaciones básicas
+    constructor(
+        private fb: FormBuilder, 
+        private authService: AuthService, 
+        private router: Router,
+        private cdr: ChangeDetectorRef
+    ) {
         this.loginForm = this.fb.group({
             email: ['', [Validators.required, Validators.email]],
             password: ['', Validators.required]
@@ -23,28 +28,23 @@ export class LoginComponent {
     }
 
     onSubmit() {
-        // Si el formulario es inválido, no hacemos nada
-        if (this.loginForm.invalid) {
-            return;
-        }
-
-        // Activamos el spinner de carga en el botón del HTML
+        if (this.loginForm.invalid) return;
         this.loading = true;
         this.errorMsg = '';
 
-        // Simulamos una petición al backend con un retraso de 1.5 segundos
-        setTimeout(() => {
-            this.loading = false;
-
-            const email = this.loginForm.get('email')?.value;
-
-            // Opcional: Pequeña lógica para probar cómo se ve el mensaje de error
-            if (email === 'error@test.com') {
-                this.errorMsg = 'Correo o contraseña incorrectos (Error simulado)';
-            } else {
-                // Si todo está bien, navegamos directamente a la vista de los reportes
-                this.router.navigate(['/dashboard']);
+        this.authService.login(this.loginForm.value).subscribe({
+            next: (res) => {
+                if (res.user.rol === 'Administrador') {
+                    this.router.navigate(['/admin']);
+                } else {
+                    this.router.navigate(['/dashboard']);
+                }
+            },
+            error: (err) => {
+                this.errorMsg = err.error?.msg || 'Error al iniciar sesión';
+                this.loading = false;
+                this.cdr.detectChanges();
             }
-        }, 1500);
+        });
     }
 }

@@ -1,66 +1,50 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { IncidentService } from '../../services/incident.service';
 
 @Component({
     selector: 'app-incident-form',
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, RouterModule],
-    templateUrl: './incident-form.component.html'
+    templateUrl: './incident-form.component.html',
 })
 export class IncidentFormComponent {
     incidentForm: FormGroup;
-    loading = false;
     errorMsg = '';
+    loading = false;
+    categorias = ['Mantenimiento', 'Seguridad', 'Limpieza', 'Tecnología', 'Otro'];
 
-    // Categorías que se mostrarán en el <select>
-    categorias = [
-        'Infraestructura',
-        'Mantenimiento',
-        'Limpieza',
-        'Redes',
-        'Seguridad',
-        'Mobiliario',
-        'Otro'
-    ];
-
-    constructor(private fb: FormBuilder, private router: Router) {
-        // Inicializamos el formulario con las validaciones
+    constructor(
+        private fb: FormBuilder, 
+        private incidentService: IncidentService, 
+        private router: Router,
+        private cdr: ChangeDetectorRef
+    ) {
         this.incidentForm = this.fb.group({
-            titulo: ['', [Validators.required, Validators.minLength(5)]],
+            titulo: ['', Validators.required],
+            descripcion: ['', Validators.required],
             categoria: ['', Validators.required],
             ubicacion: ['', Validators.required],
-            descripcion: ['', [Validators.required, Validators.minLength(15)]],
-            // La imagen es opcional, por lo que no lleva Validators.required
-            imageUrl: ['']
+            imageUrl: [''] // Es opcional y string
         });
     }
 
     onSubmit() {
-        // Si el formulario no es válido, no procedemos
-        if (this.incidentForm.invalid) {
-            // Marcamos los campos como "tocados" para que si tuvieras mensajes de error individuales en el HTML, se muestren
-            this.incidentForm.markAllAsTouched();
-            this.errorMsg = 'Por favor, llena todos los campos obligatorios correctamente.';
-            return;
-        }
-
+        if (this.incidentForm.invalid) return;
         this.loading = true;
         this.errorMsg = '';
 
-        // Simulamos el envío de datos al backend
-        setTimeout(() => {
-            this.loading = false;
-
-            const newIncident = this.incidentForm.value;
-
-            // En un entorno real, aquí implementaríamos el servicio que hará: this.http.post('/api/incidentes', newIncident).subscribe(...)
-
-            console.log('¡Reporte Creado (Fake)! Datos a enviar al backend:', newIncident);
-
-            // Simulamos que la petición fue un éxito y regresamos al usuario al Dashboard
-            this.router.navigate(['/dashboard']);
-        }, 1500); // 1.5 segundos de carga simulada
+        this.incidentService.createIncident(this.incidentForm.value).subscribe({
+            next: () => {
+                this.router.navigate(['/dashboard']);
+            },
+            error: (err) => {
+                this.errorMsg = err.error?.msg || 'Error al reportar el incidente';
+                this.loading = false;
+                this.cdr.detectChanges();
+            }
+        });
     }
 }

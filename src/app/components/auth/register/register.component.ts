@@ -1,53 +1,46 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { AuthService } from '../../../services/auth.service';
 
 @Component({
     selector: 'app-register',
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, RouterModule],
-    templateUrl: './register.component.html'
+    templateUrl: './register.component.html',
 })
 export class RegisterComponent {
     registerForm: FormGroup;
-    loading = false;
     errorMsg = '';
+    loading = false;
 
-    constructor(private fb: FormBuilder, private router: Router) {
-        // Inicializamos el formulario con los tres campos del HTML
+    constructor(private fb: FormBuilder, private authService: AuthService, private router: Router) {
         this.registerForm = this.fb.group({
             nombre: ['', Validators.required],
             email: ['', [Validators.required, Validators.email]],
-            password: ['', [Validators.required, Validators.minLength(6)]]
+            password: ['', [Validators.required, Validators.minLength(6)]],
+            rol: ['Usuario']
         });
     }
 
     onSubmit() {
-        // Si el formulario no es válido (ej. falta el nombre o el correo está mal), detenemos la ejecución
-        if (this.registerForm.invalid) {
-            this.registerForm.markAllAsTouched(); // Marca los campos para mostrar errores si los tuvieras configurados
-            return;
-        }
-
-        // Activamos el estado de carga para mostrar el spinner en el botón
+        if (this.registerForm.invalid) return;
         this.loading = true;
         this.errorMsg = '';
 
-        // Simulamos la petición de registro al backend con un retraso de 1.5 segundos
-        setTimeout(() => {
-            this.loading = false;
-
-            const formValues = this.registerForm.value;
-
-            // Opcional: Simulamos un error si intentan registrar un correo específico
-            if (formValues.email === 'existe@test.com') {
-                this.errorMsg = 'Este correo ya está registrado (Error simulado)';
-            } else {
-                // Si todo sale bien, simulamos que se guardó y lo mandamos al login (o al dashboard directamente)
-                console.log('Usuario registrado (Fake):', formValues);
-                this.router.navigate(['/login']);
+        this.authService.register(this.registerForm.value).subscribe({
+            next: (res) => {
+                if (res.user.rol === 'Administrador') {
+                    this.router.navigate(['/admin']);
+                } else {
+                    this.router.navigate(['/dashboard']);
+                }
+            },
+            error: (err) => {
+                this.errorMsg = err.error?.msg || 'Error al registrar al usuario';
+                this.loading = false;
             }
-        }, 1500);
+        });
     }
 }

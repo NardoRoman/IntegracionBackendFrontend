@@ -1,33 +1,27 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterOutlet, RouterModule, Router } from '@angular/router';
+import { RouterOutlet, RouterModule } from '@angular/router';
+import { AuthService } from './services/auth.service';
 
 @Component({
     selector: 'app-root',
     standalone: true,
     imports: [CommonModule, RouterOutlet, RouterModule],
-    templateUrl: './app.component.html'
+    templateUrl: './app.component.html',
 })
 export class AppComponent {
-
-    constructor(public router: Router) { }
+    title = 'Incidentes Universitarios';
 
     isMobileMenuOpen = false;
 
-    user = {
-        nombre: 'Juan Pérez',
-        rol: 'Administrador'
-    };
+    constructor(public authService: AuthService) { }
 
     toggleMobileMenu() {
         this.isMobileMenuOpen = !this.isMobileMenuOpen;
     }
 
     logout() {
-        console.log('Logout fake');
-    }
-
-    isLoginPage() {
-        return this.router.url === '/login' || this.router.url === '/';
+        this.authService.logout();
+        window.location.reload();
     }
 }
